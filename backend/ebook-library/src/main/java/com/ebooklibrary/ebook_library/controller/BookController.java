@@ -1,7 +1,8 @@
 
 package com.ebooklibrary.ebook_library.controller;
 
-import com.ebooklibrary.ebook_library.model.Book;
+import com.ebooklibrary.ebook_library.dto.BookRequestDto;
+import com.ebooklibrary.ebook_library.dto.BookResponseDto;
 import com.ebooklibrary.ebook_library.service.BookService;
 
 import jakarta.validation.Valid;
@@ -23,49 +24,37 @@ public class BookController {
 
     // Get all books
     @GetMapping
-    public List<Book> getAllBooks() {
+    public List<BookResponseDto> getAllBooks() {
         return bookService.getAllBooks();
     }
 
-    // Search books by title, author, or category
+    // Search books
     @GetMapping("/search")
-    public List<Book> searchBooks(@RequestParam String keyword) {
+    public List<BookResponseDto> searchBooks(
+            @RequestParam String keyword) {
         return bookService.searchBooks(keyword);
     }
 
-    // Get a book by ID
+    // Get book by ID
     @GetMapping("/{id}")
-    public Book getBookById(@PathVariable String id) {
-        return bookService.getBookById(id)
-                .orElseThrow(() -> new RuntimeException("Book not found with ID: " + id));
+    public BookResponseDto getBookById(@PathVariable String id) {
+        return bookService.getBookById(id);
     }
 
     // Add a new book
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Book addBook(@Valid @RequestBody Book book) {
-        return bookService.saveBook(book);
+    public BookResponseDto addBook(
+            @Valid @RequestBody BookRequestDto requestDto) {
+        return bookService.saveBook(requestDto);
     }
 
     // Update an existing book
     @PutMapping("/{id}")
-    public Book updateBook(
+    public BookResponseDto updateBook(
             @PathVariable String id,
-            @Valid @RequestBody Book updatedBook) {
-
-        Book existingBook = bookService.getBookById(id)
-                .orElseThrow(() -> new RuntimeException("Book not found with ID: " + id));
-
-        existingBook.setTitle(updatedBook.getTitle());
-        existingBook.setAuthor(updatedBook.getAuthor());
-        existingBook.setDescription(updatedBook.getDescription());
-        existingBook.setCategory(updatedBook.getCategory());
-        existingBook.setIsbn(updatedBook.getIsbn());
-        existingBook.setLanguage(updatedBook.getLanguage());
-        existingBook.setPublishedDate(updatedBook.getPublishedDate());
-        existingBook.setCoverImageUrl(updatedBook.getCoverImageUrl());
-
-        return bookService.saveBook(existingBook);
+            @Valid @RequestBody BookRequestDto requestDto) {
+        return bookService.updateBook(id, requestDto);
     }
 
     // Delete a book

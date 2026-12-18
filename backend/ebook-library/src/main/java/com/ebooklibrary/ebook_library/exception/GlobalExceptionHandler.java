@@ -35,10 +35,10 @@ public class GlobalExceptionHandler {
                                 .body(response);
         }
 
-        // Handle book not found and other runtime exceptions
-        @ExceptionHandler(RuntimeException.class)
-        public ResponseEntity<Map<String, Object>> handleRuntimeException(
-                        RuntimeException exception) {
+        // Handle resource not found errors (404 Not Found)
+        @ExceptionHandler(ResourceNotFoundException.class)
+        public ResponseEntity<Map<String, Object>> handleNotFoundException(
+                        ResourceNotFoundException exception) {
 
                 Map<String, Object> response = Map.of(
                                 "timestamp", Instant.now().toString(),
